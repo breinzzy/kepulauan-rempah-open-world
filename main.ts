@@ -1,5 +1,5 @@
-// KEPULAUAN REMPAH v2 (3D archipelago pivot, round 2) — 5 islands, 6 named merchants, 12 trade contracts,
-// 3 boat upgrades, 1 wind season. Entry program (Node 22, stdlib only).
+// EMBER VALE v3 (living valley town pivot, round 3) — 5 districts, 6 named townsfolk, 12 quests,
+// 3 gear upgrades, 1 lantern festival. Entry program (Node 22, stdlib only).
 //
 // The game is the game/ folder beside this file: plain static files a desktop
 // browser loads offline (game/index.html and its ES modules, no library, no
