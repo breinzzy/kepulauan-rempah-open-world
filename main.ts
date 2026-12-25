@@ -1,4 +1,4 @@
-// KEPULAUAN REMPAH — 5 islands, 6 named merchants, 12 trade contracts,
+// KEPULAUAN REMPAH v2 (3D archipelago pivot, round 2) — 5 islands, 6 named merchants, 12 trade contracts,
 // 3 boat upgrades, 1 wind season. Entry program (Node 22, stdlib only).
 //
 // The game is the game/ folder beside this file: plain static files a desktop

@@ -6,7 +6,20 @@
 import { ISLANDS, SPICES, UPGRADES, WORLD, islandById, merchantById, spiceById, windForDay, windName } from './spiceArchipelagoWorld.js';
 import { cargoCap, cargoUsed, priceAt, ledgerTotals } from './windSeasonEconomy.js';
 import { drawMerchantPortrait } from './merchantPortraits.js';
-import { roundRect } from './sailRouteRenderer.js';
+
+export function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
 
 const W = 1280, H = 720;
 const INK = '#0d2b3a';
@@ -105,7 +118,7 @@ function drawContractBanner(ctx, state) {
 }
 
 export function drawMinimap(ctx, state, t) {
-  const x = W - 314, y = 12, size = 300;
+  const x = W - 244, y = 12, size = 230;
   panel(ctx, x, y, size, size + 34, 'rgba(8,38,52,.92)');
   text(ctx, 'CHART OF THE FIVE ISLANDS', x + size / 2, y + 26, 16, '#ffe9a8', 900, 'center');
   const mapY = y + 34, mapH = size - 8;

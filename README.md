@@ -6,7 +6,8 @@
 
 **KEPULAUAN REMPAH — 5 islands, 6 named merchants, 12 trade contracts, 3 boat upgrades, 1 wind season.**
 
-An open-world spice-trading game in a desktop browser. Sail freely between five
+An open-world spice-trading game in a desktop browser, rendered in real 3D
+(Three.js, vendored) with a third-person chase camera over an open sea. Sail freely between five
 named islands — Pala, Cengkeh, Lada, Kayu Manis, Garam — each with its own
 landmark (striped lighthouse, smoking volcano, old stone fort, floating market,
 white salt flats), walk their docks, and carry twelve contracts for six named

@@ -15,11 +15,12 @@ import {
   nextContract, acceptContract, tryDeliverContract, buyUpgrade, advanceSeasonClock,
   maybeSpawnStorm, updateStorm, maybeSpawnPirate, updatePirate,
 } from './windSeasonEconomy.js';
-import { renderSailScene, renderDockScene } from './sailRouteRenderer.js';
+import { initRenderer, renderWorld3d } from './archipelago3dRenderer.js';
 import { drawSailHud, drawDockHud, drawLedger, drawMinimap } from './minimapRouteHud.js';
 
-const canvas = document.getElementById('game');
+const canvas = document.getElementById('hud');
 const ctx = canvas.getContext('2d');
+initRenderer(document.getElementById('world3d'));
 const params = new URLSearchParams(location.search);
 const seed = Number(params.get('seed') || 20261224) >>> 0;
 const shot = params.get('shot') || '';
@@ -100,7 +101,7 @@ function setupShot(name) {
     state.storm = { x: state.boat.x + Math.cos(state.boat.heading - 0.35) * 700, z: state.boat.z + Math.sin(state.boat.heading - 0.35) * 700, radius: 620, drift: 1.2, age: 40 };
     state.inStorm = true;
     state.wasInStorm = true;
-    state.pirate = { x: state.boat.x + Math.cos(state.boat.heading + 0.40) * 640, z: state.boat.z + Math.sin(state.boat.heading + 0.40) * 640, heading: state.boat.heading, boardTimer: 2.5, age: 30 };
+    state.pirate = { x: state.boat.x + Math.cos(state.boat.heading - 0.62) * 560, z: state.boat.z + Math.sin(state.boat.heading - 0.62) * 560, heading: state.boat.heading, boardTimer: 2.5, age: 30 };
     state.trades = 38; state.stormsRidden = 3; state.piratesEscaped = 2;
   } else if (name === 'ledger') {
     state.mode = 'ledger';
@@ -291,15 +292,17 @@ function update(dt) {
 }
 
 function render(t) {
+  ctx.clearRect(0, 0, 1280, 720);
   if (state.mode === 'ledger') {
+    renderWorld3d(state, t);
     drawLedger(ctx, state, t);
     return;
   }
   if (state.mode === 'dock') {
-    renderDockScene(ctx, state, t);
+    renderWorld3d(state, t);
     drawDockHud(ctx, state, t);
   } else {
-    renderSailScene(ctx, state, t);
+    renderWorld3d(state, t);
     drawSailHud(ctx, state, t);
     if (chartBig) {
       ctx.fillStyle = 'rgba(8,38,52,.55)';
@@ -341,4 +344,11 @@ function frame(now) {
   render(now / 1000);
   requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
+if (shot) {
+  // Screenshot mode: a few deterministic frames, then hold still.
+  render(12.5);
+  render(12.6);
+  render(12.7);
+} else {
+  requestAnimationFrame(frame);
+}
