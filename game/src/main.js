@@ -1,22 +1,21 @@
-// EMBER VALE — main loop. Walk a living valley town in third person: five
-// named districts, six named townsfolk, twelve quests, three gear upgrades,
-// one lantern festival — and the Ember Wraith waiting for the bell.
+// THUNDER VALLEY — main loop. Ride a giant sauropod across a dinosaur valley:
+// five watering holes, six named herders, twelve drives, three saddle
+// upgrades, one great migration — and a T-rex hunting the herd.
 //
-// Controls: WASD walk, Shift run, mouse drag to look, E work on quest / talk,
-// C accept quest, U fit next gear, Enter new season at the chronicle.
+// Controls: WASD ride, Shift gallop, mouse drag to look, E drive / talk,
+// C accept drive, U fit saddle gear, Enter new season at the chronicle.
 
-import { NPCS, VALE, npcById } from './emberValeWorld.js';
+import { HERDERS, VALLEY, SADDLE, herderById } from './thunderValleyWorld.js';
 import {
-  newValeSeason, nextQuest, acceptQuest, workOnQuest, buyGear,
-  advanceValeClock, maybeSpawnWolves, updateWolves,
-} from './questSeasonEconomy.js';
-import { GEAR } from './emberValeWorld.js';
-import { initValeRenderer, renderVale3d } from './emberValeTown3d.js';
-import { drawValeHud, drawChronicle } from './valeQuestHud.js';
+  newValleySeason, nextDrive, acceptDrive, workOnDrive, buySaddle,
+  advanceValleyClock, maybeSpawnRaptors, updateRaptors,
+} from './migrationSeasonEconomy.js';
+import { initValleyRenderer, renderValley3d } from './thunderValley3d.js';
+import { drawValleyHud, drawMigrationChronicle } from './valleyDriveHud.js';
 
 const canvas = document.getElementById('hud');
 const ctx = canvas.getContext('2d');
-initValeRenderer(document.getElementById('world3d'));
+initValleyRenderer(document.getElementById('world3d'));
 const params = new URLSearchParams(location.search);
 const seed = Number(params.get('seed') || 20261224) >>> 0;
 const shot = params.get('shot') || '';
@@ -27,7 +26,7 @@ function rand() {
   return randState / 4294967296;
 }
 
-let state = newValeSeason(seed);
+let state = newValleySeason(seed);
 const keys = {};
 let dragYaw = null;
 
@@ -37,77 +36,77 @@ function say(message) {
 }
 
 function startSeason() {
-  state = newValeSeason(seed);
-  say('Pip the Lantern Boy has quest 1 — find him by the quest board, press C.');
+  state = newValleySeason(seed);
+  say('Palu the Egg Runner has drive 1 — find him at Fern Hollow, press C.');
 }
 
 function fakeLedger(count) {
   const rows = [
-    [1, 'pip', 'mill', 'Find 3 lost goats', 40], [2, 'wren', 'market', 'Deliver 6 sacks of flour', 55],
-    [3, 'tomas', 'gate', 'Carry 4 horseshoes to Rook', 70], [4, 'sister', 'mill', 'Gather 8 ember herbs', 90],
-    [5, 'captain', 'chapel', 'Escort the herb cart', 120], [6, 'mira', 'forge', 'Reforge the bell clapper', 140],
-    [7, 'tomas', 'chapel', 'Deliver 2 iron lantern frames', 160], [8, 'wren', 'gate', 'Drive wolves from the mill road', 200],
-    [9, 'captain', 'market', 'Light the 9 square braziers', 230], [10, 'sister', 'gate', 'Bless the gate stones', 270],
-    [11, 'mira', 'market', 'Raise the festival lantern arch', 320], [12, 'pip', 'market', 'Face the Ember Wraith', 600],
+    [1, 'palu', 'reed', 'Carry 3 eggs to Reed Marsh', 50], [2, 'miri', 'fern', 'Lead 5 hadrosaurs to Fern Hollow', 70],
+    [3, 'kala', 'amber', 'Water the sauropod herd', 90], [4, 'sena', 'bone', 'Scout 4 raptor tracks', 110],
+    [5, 'boru', 'ash', 'Carry 6 bone charms uphill', 140], [6, 'turo', 'fern', 'Warn Fern Hollow of ashfall', 170],
+    [7, 'kala', 'reed', 'Move 8 triceratops calves', 200], [8, 'miri', 'amber', 'Drive raptors from the falls', 240],
+    [9, 'sena', 'ash', 'Gather 9 amber shards', 280], [10, 'boru', 'reed', 'Raise the migration totems', 330],
+    [11, 'turo', 'amber', 'Open the falls gate', 400], [12, 'kala', 'fern', 'Lead the great migration', 700],
   ];
   return rows.slice(0, count).map(([n, from, to, task, pay], i) => ({
-    n, from, to, task, pay, onTime: n !== 8, day: 2 + i, stamp: npcById(from).stamp,
+    n, from, to, task, pay, onTime: n !== 8, day: 2 + i, stamp: herderById(from).stamp,
   }));
 }
 
 // Deterministic screenshot setups: real game states, late-season rich.
 function setupShot(name) {
-  state = newValeSeason(seed);
-  if (name === 'town') {
-    state.day = 10; state.coins = 486;
-    state.gear = { lantern: true, cloak: true };
-    state.questIndex = 8;
-    state.activeQuest = { n: 9, from: 'captain', to: 'market', task: 'Light the 9 square braziers', pay: 230, days: 3, acceptedDay: 9, deadlineDay: 12 };
-    state.questProgress = 5;
+  state = newValleySeason(seed);
+  if (name === 'valley') {
+    state.day = 8; state.amber = 640;
+    state.saddle = { howdah: true, banners: true };
+    state.driveIndex = 8;
+    state.activeDrive = { n: 9, from: 'sena', to: 'ash', task: 'Gather 9 amber shards', pay: 280, days: 3, acceptedDay: 7, deadlineDay: 10 };
+    state.driveProgress = 5;
     state.ledger = fakeLedger(8);
-    state.hero = { x: 60, z: 430, heading: -Math.PI / 2 + 0.25, speed: 0, step: 2.2 };
-    state.cameraYaw = state.hero.heading;
+    state.rider = { x: -120, z: 560, heading: -Math.PI / 2 + 0.3, speed: 0, step: 2.2 };
+    state.cameraYaw = state.rider.heading;
   } else if (name === 'dialog') {
-    state.day = 6; state.coins = 264;
-    state.gear = { lantern: true };
-    state.questIndex = 5;
+    state.day = 5; state.amber = 380;
+    state.saddle = { howdah: true };
+    state.driveIndex = 5;
     state.ledger = fakeLedger(5);
     state.mode = 'dialog';
-    state.talkNpc = 'mira';
-    state.hero = { x: 40, z: 60, heading: -2.2, speed: 0, step: 1.1 };
-    state.cameraYaw = -2.0;
-  } else if (name === 'wraith') {
-    state.day = 14; state.coins = 912;
-    state.gear = { lantern: true, cloak: true, sword: true };
-    state.questIndex = 11;
-    state.activeQuest = { n: 12, from: 'pip', to: 'market', task: 'Face the Ember Wraith', pay: 600, days: 4, acceptedDay: 12, deadlineDay: 16 };
-    state.questProgress = 0;
+    state.talkHerder = 'kala';
+    state.rider = { x: 60, z: 160, heading: -2.1, speed: 0, step: 1.1 };
+    state.cameraYaw = -1.95;
+  } else if (name === 'trex') {
+    state.day = 12; state.amber = 1240;
+    state.saddle = { howdah: true, banners: true, horn: true };
+    state.driveIndex = 11;
+    state.activeDrive = { n: 12, from: 'kala', to: 'fern', task: 'Lead the great migration', pay: 700, days: 4, acceptedDay: 10, deadlineDay: 14 };
+    state.driveProgress = 0;
     state.ledger = fakeLedger(11);
-    state.festivalNight = true;
-    state.hero = { x: -40, z: 380, heading: -Math.PI / 2, speed: 0, step: 3.4 };
-    state.cameraYaw = state.hero.heading;
-    state.wraith = { x: 340, z: -40 };
-    state.wolves = { x: -520, z: 60, count: 3, age: 5 };
-    state.wolvesDriven = 2;
+    state.migrationNight = true;
+    state.rider = { x: -160, z: 620, heading: -Math.PI / 2 + 0.15, speed: 0, step: 3.4 };
+    state.cameraYaw = state.rider.heading;
+    state.trex = { x: 820, z: 300 };
+    state.raptors = { x: -780, z: 120, count: 3, age: 5 };
+    state.raptorsDriven = 2;
   } else if (name === 'chronicle') {
     state.mode = 'chronicle';
-    state.day = 14; state.coins = 1184;
-    state.gear = { lantern: true, cloak: true, sword: true };
-    state.questIndex = 12;
+    state.day = 12; state.amber = 1690;
+    state.saddle = { howdah: true, banners: true, horn: true };
+    state.driveIndex = 12;
     state.ledger = fakeLedger(12);
-    state.wolvesDriven = 3;
+    state.raptorsDriven = 3;
     state.seasonOver = true;
-    state.festivalNight = true;
+    state.migrationNight = true;
   }
 }
 
-function nearestNpc() {
+function nearestHerder() {
   let best = null, bestD = Infinity;
-  for (const npc of NPCS) {
-    const d = Math.hypot(npc.x - state.hero.x, npc.z - state.hero.z);
-    if (d < bestD) { bestD = d; best = npc; }
+  for (const herder of HERDERS) {
+    const d = Math.hypot(herder.x - state.rider.x, herder.z - state.rider.z);
+    if (d < bestD) { bestD = d; best = herder; }
   }
-  return { npc: best, dist: bestD };
+  return { herder: best, dist: bestD };
 }
 
 addEventListener('keydown', (e) => {
@@ -117,35 +116,35 @@ addEventListener('keydown', (e) => {
   if (e.repeat) return;
   if (state.mode === 'chronicle' && k === 'enter') { startSeason(); return; }
   if (k === 'e') {
-    if (state.mode === 'dialog') { state.mode = 'town'; state.talkNpc = null; return; }
-    const { npc, dist } = nearestNpc();
-    if (dist < 190 && (!state.activeQuest || state.activeQuest.n === 12)) {
+    if (state.mode === 'dialog') { state.mode = 'town'; state.talkHerder = null; return; }
+    const { herder, dist } = nearestHerder();
+    if (dist < 320 && (!state.activeDrive || state.activeDrive.n === 12)) {
       state.mode = 'dialog';
-      state.talkNpc = npc.id;
+      state.talkHerder = herder.id;
       return;
     }
-    say(workOnQuest(state));
+    say(workOnDrive(state));
     if (state.seasonOver) state.mode = 'chronicle';
     blip(520);
   }
   if (k === 'c') {
-    const next = nextQuest(state);
-    const { npc, dist } = nearestNpc();
-    if (next && dist < 260 && npc.id === next.from) {
-      const err = acceptQuest(state);
-      say(err || `Quest ${state.activeQuest.n} accepted: ${state.activeQuest.task}.`);
-      state.mode = 'town'; state.talkNpc = null;
+    const next = nextDrive(state);
+    const { herder, dist } = nearestHerder();
+    if (next && dist < 420 && herder.id === next.from) {
+      const err = acceptDrive(state);
+      say(err || `Drive ${state.activeDrive.n} accepted: ${state.activeDrive.task}.`);
+      state.mode = 'town'; state.talkHerder = null;
       blip(err ? 180 : 660);
     } else if (next) {
-      say(`Quest ${next.n} comes from ${npcById(next.from).name} — find them first.`);
+      say(`Drive ${next.n} comes from ${herderById(next.from).name} — find them first.`);
     }
   }
   if (k === 'u') {
-    const next = GEAR.find((g) => !state.gear[g.id]);
-    if (!next) say('All three gear upgrades fitted.');
+    const next = SADDLE.find((g) => !state.saddle[g.id]);
+    if (!next) say('All three saddle upgrades fitted.');
     else {
-      const err = buyGear(state, next.id);
-      say(err || `${next.name} fitted — look at your hero.`);
+      const err = buySaddle(state, next.id);
+      say(err || `${next.name} fitted — look at your mount.`);
       blip(err ? 180 : 560);
     }
   }
@@ -173,38 +172,38 @@ function blip(freq) {
 function update(dt) {
   if (state.messageTimer > 0) state.messageTimer -= dt;
   if (state.mode === 'chronicle') return;
-  advanceValeClock(state, dt);
-  if (state.seasonOver && state.questIndex >= 12) { state.mode = 'chronicle'; return; }
+  advanceValleyClock(state, dt);
+  if (state.seasonOver && state.driveIndex >= 12) { state.mode = 'chronicle'; return; }
   if (state.mode === 'dialog') return;
   const fwd = (keys['w'] || keys['arrowup'] ? 1 : 0) + (keys['s'] || keys['arrowdown'] ? -1 : 0);
   const strafe = (keys['a'] || keys['arrowleft'] ? -1 : 0) + (keys['d'] || keys['arrowright'] ? 1 : 0);
   if (fwd || strafe) {
     const moveAngle = state.cameraYaw + Math.atan2(strafe, fwd);
-    state.hero.heading = moveAngle;
-    const speed = (keys['shift'] ? VALE.runSpeed : VALE.walkSpeed) * (state.gear.cloak ? 1.18 : 1);
-    state.hero.x += Math.cos(moveAngle) * speed * dt;
-    state.hero.z += Math.sin(moveAngle) * speed * dt;
-    state.hero.step += dt * (keys['shift'] ? 13 : 9);
-    const rr = Math.hypot(state.hero.x, state.hero.z);
-    if (rr > VALE.townHalf) {
-      state.hero.x *= VALE.townHalf / rr;
-      state.hero.z *= VALE.townHalf / rr;
+    state.rider.heading = moveAngle;
+    const speed = (keys['shift'] ? VALLEY.gallopSpeed : VALLEY.rideSpeed) * (state.saddle.banners ? 1.15 : 1);
+    state.rider.x += Math.cos(moveAngle) * speed * dt;
+    state.rider.z += Math.sin(moveAngle) * speed * dt;
+    state.rider.step += dt * (keys['shift'] ? 13 : 9);
+    const rr = Math.hypot(state.rider.x, state.rider.z);
+    if (rr > VALLEY.worldHalf) {
+      state.rider.x *= VALLEY.worldHalf / rr;
+      state.rider.z *= VALLEY.worldHalf / rr;
     }
   }
-  maybeSpawnWolves(state, rand);
-  const taken = updateWolves(state, dt);
-  if (taken) say(`Wolves scattered your purse: -${taken} coins!`);
-  if (state.activeQuest && state.activeQuest.n === 12 && !state.wraith) {
-    state.wraith = { x: 340, z: -40 };
-    say('The Ember Wraith comes for the bell!');
+  maybeSpawnRaptors(state, rand);
+  const taken = updateRaptors(state, dt);
+  if (taken) say(`Raptors scattered your amber pouch: -${taken}!`);
+  if (state.activeDrive && state.activeDrive.n === 12 && !state.trex) {
+    state.trex = { x: 520, z: -260 };
+    say('The T-rex comes for the herd!');
   }
 }
 
 function render(t) {
   ctx.clearRect(0, 0, 1280, 720);
-  renderVale3d(state, t);
-  if (state.mode === 'chronicle') drawChronicle(ctx, state, t);
-  else drawValeHud(ctx, state, t);
+  renderValley3d(state, t);
+  if (state.mode === 'chronicle') drawMigrationChronicle(ctx, state, t);
+  else drawValleyHud(ctx, state, t);
 }
 
 window.advanceTime = (ms) => {
@@ -214,15 +213,15 @@ window.advanceTime = (ms) => {
 };
 window.render_game_to_text = () => JSON.stringify({
   mode: state.mode,
-  day: state.day, coins: state.coins,
-  hero: { x: Math.round(state.hero.x), z: Math.round(state.hero.z) },
-  quest: state.activeQuest
-    ? { n: state.activeQuest.n, task: state.activeQuest.task, to: state.activeQuest.to, progress: state.questProgress }
+  day: state.day, amber: state.amber,
+  rider: { x: Math.round(state.rider.x), z: Math.round(state.rider.z) },
+  drive: state.activeDrive
+    ? { n: state.activeDrive.n, task: state.activeDrive.task, to: state.activeDrive.to, progress: state.driveProgress }
     : null,
-  questsClosed: state.ledger.length,
-  gear: Object.keys(state.gear),
-  wolves: !!state.wolves, wraith: !!state.wraith,
-  note: 'x east, z south; WASD walk, E work/talk, C accept, U gear',
+  drivesClosed: state.ledger.length,
+  saddle: Object.keys(state.saddle),
+  raptors: !!state.raptors, trex: !!state.trex,
+  note: 'x east, z south; WASD ride, E drive/talk, C accept, U saddle',
 });
 
 if (shot) setupShot(shot);

@@ -1,5 +1,5 @@
-// EMBER VALE v3 (living valley town pivot, round 3) — 5 districts, 6 named townsfolk, 12 quests,
-// 3 gear upgrades, 1 lantern festival. Entry program (Node 22, stdlib only).
+// THUNDER VALLEY v4 (dinosaur valley pivot, final) — 5 watering holes, 6 named herders, 12 drives,
+// 3 saddle upgrades, 1 great migration. Entry program (Node 22, stdlib only).
 //
 // The game is the game/ folder beside this file: plain static files a desktop
 // browser loads offline (game/index.html and its ES modules, no library, no
